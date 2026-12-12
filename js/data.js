@@ -1,5 +1,23 @@
 const WORKS = [
 
+/*
+{
+    id: "",
+    title: "",
+    aliases: [],
+    season: "20",
+    genres: [],
+    tags: [],
+    sources: [""],
+    studios: [],
+    params: ,
+    desc: '',
+    url: "",
+    copyright: "",
+    img: "img/.webp"
+  },
+ */
+
   {
     id: "eva",
     title: "新世紀エヴァンゲリオン",
@@ -36,7 +54,7 @@ const WORKS = [
     aliases: ["エア"],
     season: "2005年冬",
     genres: ["恋愛", "ファンタジー", "ドラマ"],
-    tags: ["切ない", "喪失と再生"],
+    tags: ["切ない", "喪失と再生", "key"],
     sources: ["ゲーム原作"],
     studios: ["京都アニメーション"],
     params: { sakuga: 4, story: 4, serious: 4, tempo: 3, music: 5 },
@@ -96,7 +114,7 @@ const WORKS = [
     aliases: ["クラナド"],
     season: "2007年秋",
     genres: ["恋愛", "青春", "ドラマ"],
-    tags: ["家族", "成長", "切ない"],
+    tags: ["家族", "成長", "切ない", "key"],
     sources: ["ゲーム原作"],
     studios: ["京都アニメーション"],
     params: { sakuga: 4, story: 4, serious: 4, tempo: 3, music: 5 },
@@ -171,7 +189,7 @@ const WORKS = [
     aliases: ["AB", "エンジェルビーツ"],
     season: "2010年春",
     genres: ["ドラマ", "バトル", "青春"],
-    tags: ["喪失と再生", "切ない", "群像劇"],
+    tags: ["喪失と再生", "切ない", "群像劇", "key"],
     sources: ["オリジナル"],
     studios: ["P.A.WORKS"],
     params: { sakuga: 4, story: 4, serious: 4, tempo: 4, music: 5 },
@@ -637,7 +655,7 @@ const WORKS = [
     aliases: ["シャーロット"],
     season: "2015年夏",
     genres: ["青春", "ドラマ", "超常現象"],
-    tags: ["成長", "切ない"],
+    tags: ["成長", "切ない", "key"],
     sources: ["オリジナル"],
     studios: ["P.A.WORKS"],
     params: { sakuga: 4, story: 4, serious: 4, tempo: 4, music: 4 },
@@ -720,6 +738,21 @@ const WORKS = [
     url: "https://bungo-stray-dogs.jp/",
     copyright: "©2016 朝霧カフカ・春河35/KADOKAWA/文豪ストレイドッグス製作委員会",
     img: "img/bungo.webp"
+  },
+  {
+    id: "netoge",
+    title: "ネトゲの嫁は女の子じゃないと思った？",
+    aliases: ["ねとげのよめ"],
+    season: "2016年春",
+    genres: ["恋愛", "青春", "日常"],
+    tags: ["ラブコメ", "掛け合い", "ポンコツ"],
+    sources: ["電撃文庫"],
+    studios: ["project No.9"],
+    params: { sakuga: 3, story: 2, serious: 1, tempo: 4, music: 3 },
+    desc: 'ネトゲに女なんかいない、そう思っていた時期が私にもありました。 ネトゲの女キャラに告白！→残念！　ネカマでした☆ そんな悲しい黒歴史を秘めた少年・英騎（ルシアン）が、今度はネトゲ内で女キャラに告白された。 まさか黒歴史の再来!?　と思いきや―――。 「ま、マジで？　本当にリアル女!?」 「うわー！　ルシアンだ！本当にルシアンですよー！」 相手であるアコ＝玉置亜子は本物の美少女で、しかも…… 「いた、ルシアン！　おはようルシアン！」 「ちょっおまっ！　やめて死ぬ！　恥ずかしさで死ぬから…！」 こいつ、リアルとネトゲの区別が付いていない……だと……!? ヤバい！　俺のリアルが死滅してしまう……!! 英騎は彼女を何とかまともな人間に更生させようと、ギルドの仲間たちと動き出すが――― 残念で楽しい日常≒ネトゲライフが始まる！',
+    url: "https://netogenoyome.com/",
+    copyright: "2015 聴猫芝居/KADOKAWA アスキー・メディアワークス刊/LA運営チーム",
+    img: "img/netoge.webp"
   },
   {
     id: "mob100",
@@ -887,6 +920,21 @@ const WORKS = [
     img: "img/sukasuka.webp"
   },
   {
+    id: "busou",
+    title: "武装少女マキャヴェリズム",
+    aliases: ["まきゃべりずむ"],
+    season: "2017年春",
+    genres: ["バトル", "青春", "恋愛"],
+    tags: ["アクション", "バトル", "掛け合い"],
+    sources: ["月刊少年エース"],
+    studios: ["SILVER LINK.", "CONNECT"],
+    params: { sakuga: 3, story: 3, serious: 2, tempo: 4, music: 3 },
+    desc: '自由を愛する高校生・納村不道が転校してきた愛地共生学園では、護身の名目で武装した女子達による無慈悲な男子支配が行われていた！男子は女子との｢共生｣の名のもとに、男を捨てて生活することを｢強制｣される。納村は転校早々、学園を統率する｢天下五剣｣の一人で｢鹿島神傳直心影流｣の使い手・鬼瓦輪に目を付けられ、新たな｢矯正｣対象として勝負を挑まれることになるのだが…。武装少女達に｢無手｣で抗い、自由を求める納村不道の運命は！？',
+    url: "https://machiavellism-anime.jp/",
+    copyright: "2017 黒神遊夜・神崎かるな/KADOKAWA/「武装少女マキャヴェリズム」",
+    img: "img/busou.webp"
+  },
+  {
     id: "youjithu",
     title: "ようこそ実力至上主義の教室へ",
     aliases: ["よう実"],
@@ -960,6 +1008,21 @@ const WORKS = [
     url: "http://hoshiiro.jp/",
     copyright: "©大川ぶくぶ/竹書房・キングレコード",
     img: "img/poputepi.webp"
+  },
+  {
+    id: "ryuoshi",
+    title: "りゅうおうのおしごと！",
+    aliases: ["りゅうおし"],
+    season: "2018年冬",
+    genres: ["スポーツ", "ドラマ"],
+    tags: ["成長", "師弟", "将棋"],
+    sources: ["GA文庫"],
+    studios: ["project No.9"],
+    params: { sakuga: 3, story: 2, serious: 1, tempo: 3, music: 3 },
+    desc: '玄関を開けるとJSがいた―――「やくそくどおり、弟子にしてもらいにきました！」16歳にして将棋界の最強タイトル保持者『竜王』となった九頭竜八一の自宅に押しかけてきたのは、小学三年生の雛鶴あい。九歳「え？、・・・弟子？え？」「・・・おぼえてません？」覚えてなかったが始まってしまったJSとの同居生活。ストレートなあいの情熱に、八一も失いかけていた熱いモノを取り戻していくのだった',
+    url: "https://www.ryuoh-anime.com/",
+    copyright: "白鳥士郎・SBクリエイティブ/りゅうおうのおしごと！製作委員会",
+    img: "img/ryuoshi.webp"
   },
   {
     id: "umamusume",
@@ -1698,6 +1761,36 @@ const WORKS = [
     img: "img/blueperiod.webp"
   },
   {
+    id: "taktop",
+    title: "takt op.Destiny",
+    aliases: ["たくとおーぱす"],
+    season: "2021年秋",
+    genres: ["SF", "音楽", "バトル"],
+    tags: ["近未来", "歌で戦う", "喪失と再生"],
+    sources: ["オリジナル"],
+    studios: ["MAPPA", "MADHOUSE"],
+    params: { sakuga: 5, story: 4, serious: 4, tempo: 4, music: 5 },
+    desc: '「苦悩を突き抜けて、歓喜に至れ――L.V.ベートーヴェン」 音楽は人の心を照らす光―― 突如として、その『光』が世界から奪われる。 空から黒い隕石『黒夜隕鉄』が降った夜、世界は様変わりした。 黒い隕石から生み出された異形の怪物『Ｄ２』が、大地と人々を蹂躙し始める。 Ｄ２は人の奏でる旋律に惹かれ、やがて『音楽』そのものが禁忌とされた。 だが、その怪物に抗う者達が現れる。 音楽を力とする少女達――『ムジカート』 彼女達は、人類史に残る偉大な歌劇、楽曲の楽譜（スコア）を身に宿し、Ｄ２を撃ち破る力とした。 そして、彼女達を指揮し、導く『コンダクター』 2047年。Ｄ２との抗争によって荒廃したアメリカ。 コンダクターの『タクト』は、ムジカート『運命』と共にニューヨークを目指して旅していた。 音楽が失われた世界で、音楽を渇望する『タクト』 Ｄ２の殲滅を望むムジカート『運命』 二人の少年と少女が生み出す旋律は、歓喜かそれとも絶望か――',
+    url: "https://anime.takt-op.jp/",
+    copyright: "DeNA/タクトオーパスフィルハーモニック",
+    img: "img/taktop.webp"
+  },
+  {
+    id: "ansatsuzoku",
+    title: "世界最高の暗殺者、異世界貴族に転生する",
+    aliases: ["あんさつきぞく"],
+    season: "2021年秋",
+    genres: ["ファンタジー", "異世界", "バトル"],
+    tags: ["転生", "チート", "魔法", "無双"],
+    sources: ["小説家になろう"],
+    studios: ["SILVER LINK.", "studioぱれっと"],
+    params: { sakuga: 4, story: 3, serious: 4, tempo: 4, music: 3 },
+    desc: '世界一の暗殺者が、暗殺貴族の長男に転生した。彼が異世界で請け負ったミッションは只一つ。 【人類に厄災をもたらすと予言された《勇者》を殺すこと】 それこそが世界最高の暗殺者が、新たな人生で果たすべき使命であった。 現代であらゆる暗殺を可能にした幅広い知識と経験、そして異世界最強と謳われた暗殺者一族の秘術と魔法。そのすべてが相乗効果をうみ、彼は史上並び立つものがいない暗殺者へと成長していく――。 「面白い、まさか生まれ変わってもまた暗殺することになるとはね」 転生した"伝説の暗殺者"が更なる高みへと駆け上がる!　限界突破のアサシンズ・ファンタジー!!',
+    url: "https://ansatsu-kizoku.jp/",
+    copyright: "2021 月夜 涙・れい亜/KADOKAWA/暗殺貴族製作委員会",
+    img: "img/ansatsuzoku.webp"
+  },
+  {
     id: "kisekoi",
     title: "その着せ替え人形は恋をする",
     aliases: ["着せ恋"],
@@ -1898,7 +1991,7 @@ const WORKS = [
     aliases: ["ぷりまどーる"],
     season: "2022年夏",
     genres: ["ドラマ", "音楽", "日常"],
-    tags: ["切ない", "喪失と再生", "歌劇学校"],
+    tags: ["切ない", "喪失と再生", "歌劇学校", "key"],
     sources: ["オリジナル"],
     studios: ["バイブリーアニメーションスタジオ"],
     params: { sakuga: 4, story: 3, serious: 3, tempo: 3, music: 5 },
@@ -2096,7 +2189,7 @@ const WORKS = [
     genres: ["ファンタジー", "コメディ", "冒険", "異世界"],
     tags: ["異世界", "ギャグ", "低予算", "陰謀"],
     sources: ["ヒーローズ"],
-    studios: ["ドライブ"],
+    studios: ["studioぱれっと"],
     params: { sakuga: 2, story: 4, serious: 5, tempo: 4, music: 3 },
     desc: "怪しげな教団の教祖の息子・卜部征人は「産霊(むすび)の儀」という儀式中に命を落として異世界へ転生した。 その世界で彼に待ち受けていたのは...... 神と名乗るミタマの力を取り戻すために信者を集めること。どうやらミタマが発揮できる力の大きさは、信者の数に応じて変わるらしいのだが、肝心な信者数は......まさかの“0”!? 「うそ...ボクの信者、いなさすぎ...」 征人が楽しく暮らしている「カクリ」という村を敵から守るため、また村を発展させるためにはミタマの力が必要だという。 ミタマの力を取り戻すべく、征人はあの手この手を使いながら今日も信者集めに奔走する。 果たして、ミタマの信者は集まるのか。そして、征人はこの世界で生き残れるのか――！ 神無き世界で繰り広げられる、ポンコツ神ファンタジーが今はじまる！",
     url: "https://kamikatsu-anime.com/",
@@ -2919,7 +3012,7 @@ const WORKS = [
     aliases: ["サマポケ"],
     season: "2025年春",
     genres: ["恋愛", "青春", "日常"],
-    tags: ["純愛", "切ない", "ふたり旅"],
+    tags: ["純愛", "切ない", "ふたり旅", "key"],
     sources: ["ゲーム原作"],
     studios: ["feel."],
     params: { sakuga: 4, story: 5, serious: 4, tempo: 2, music: 5 },
@@ -3054,7 +3147,7 @@ const WORKS = [
     aliases: ["ナイン"],
     season: "2025年夏",
     genres: ["SF", "ミステリー", "バトル"],
-    tags: ["超常現象", "考察", "陰謀"],
+    tags: ["超常現象", "考察", "陰謀", "ぱれっと"],
     sources: ["ゲーム原作"],
     studios: ["PRA"],
     params: { sakuga: 3, story: 4, serious: 4, tempo: 4, music: 5 },
