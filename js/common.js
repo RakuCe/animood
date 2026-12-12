@@ -371,9 +371,10 @@ function workSearchBlob(work) {
   return work._searchBlob;
 }
 function workMatchesQuery(work, q) {
-  const n = String(q || "").trim().toLowerCase();
-  if (!n) return false;
-  return workSearchBlob(work).includes(n);
+  const parts = String(q || "").trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (!parts.length) return false;
+  const blob = workSearchBlob(work);
+  return parts.every(p => blob.includes(p));
 }
 
 const THEME_KEY = "anidiag-theme";
@@ -454,7 +455,7 @@ function initMotionEnhancements() {
   }, { threshold: 0.12, rootMargin: "0px 0px -24px" });
 
   const observe = root => {
-    $$(".step-card, .q-card, .result-head, .empty-box", root).forEach(el => observer.observe(el));
+    $$(".step-card, .q-card, .empty-box", root).forEach(el => observer.observe(el));
   };
   observe(document);
 

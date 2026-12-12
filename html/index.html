@@ -19,8 +19,8 @@
       document.documentElement.setAttribute("data-theme", theme);
     })();
   </script>
-  <link rel="stylesheet" href="../css/style.css?v=162">
-  <link rel="icon" href="../img/favicon.png?v=162">
+  <link rel="stylesheet" href="../css/style.css?v=170">
+  <link rel="icon" href="../img/favicon.png?v=170">
 </head>
 <body data-page="home">
 
@@ -95,6 +95,7 @@
   <nav id="drawer" class="drawer" aria-label="サイトメニュー">
     <a class="drawer-link" data-page="home" href="../html/index.html">トップ</a>
     <a class="drawer-link" data-page="quiz" href="../html/quiz.html">気分診断</a>
+    <a class="drawer-link" data-page="history" href="../html/history.html">診断履歴</a>
     <a class="drawer-link" data-page="list" href="../html/list.html">作品一覧</a>
     <a class="drawer-link" data-page="favorites" href="../html/check.html">チェック作品一覧</a>
     <a class="drawer-link" data-page="random" href="../html/random.html">ランダム作品</a>
@@ -138,29 +139,14 @@
 
     
 
-    <section class="rank-row" id="rank-watched">
-      <h2 class="steps-title">「視聴済み」ランキング</h2>
-            <div class="rank-wrap">
+    <section class="rank-row" id="rank-popular" data-status="total">
+      <h2 class="steps-title">人気ランキング</h2>
+      <div class="rank-wrap">
         <button type="button" class="rank-prev" aria-label="前へ" hidden></button>
         <div class="rank-track"></div>
         <button type="button" class="rank-next" aria-label="次へ" hidden></button>
       </div>
-    </section>
-    <section class="rank-row" id="rank-watching">
-      <h2 class="steps-title">「視聴中」ランキング</h2>
-            <div class="rank-wrap">
-        <button type="button" class="rank-prev" aria-label="前へ" hidden></button>
-        <div class="rank-track"></div>
-        <button type="button" class="rank-next" aria-label="次へ" hidden></button>
-      </div>
-    </section>
-    <section class="rank-row" id="rank-want">
-      <h2 class="steps-title">「気になる」ランキング</h2>
-            <div class="rank-wrap">
-        <button type="button" class="rank-prev" aria-label="前へ" hidden></button>
-        <div class="rank-track"></div>
-        <button type="button" class="rank-next" aria-label="次へ" hidden></button>
-      </div>
+      <p class="rank-more-wrap"><a class="btn-grad" href="../html/rankings.html">項目別に見る</a></p>
     </section>
 
     <section class="steps" id="how-to">
@@ -194,8 +180,8 @@
     <p>© 2026 Raku*C.</p>
   </footer>
 
-  <script src="../js/data.js?v=162"></script>
-  <script src="../js/common.js?v=162"></script>
-  <script src="../js/home.js?v=162"></script>
+  <script src="../js/data.js?v=170"></script>
+  <script src="../js/common.js?v=170"></script>
+  <script src="../js/home.js?v=170"></script>
 </body>
 </html>

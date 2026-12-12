@@ -189,14 +189,26 @@ function showResult() {
   }
 
   /* --- おすすめ9作品(順位なし) --- */
+  const recs = pickRecommendations(computeScores());
   const grid = $("#result-grid");
   grid.innerHTML = "";
-  pickRecommendations(computeScores()).forEach(({ work }) =>
+  recs.forEach(({ work }) =>
     grid.appendChild(createCard(work, reasonTagsFor(work, axisPts))));
 
   const result = $("#result");
   result.hidden = false;
   result.scrollIntoView({ behavior: "smooth" });
+  try {
+    const key = "animood-quiz-history";
+    const hist = JSON.parse(localStorage.getItem(key) || "[]");
+    hist.unshift({
+      t: Date.now(),
+      trend: $("#trend-text")?.textContent || "",
+      chips: top.length ? top.map(([a]) => AXES[a].label) : ["バランス型"],
+      ids: recs.map(({ work }) => work.id)
+    });
+    localStorage.setItem(key, JSON.stringify(hist.slice(0, 30)));
+  } catch {}
 }
 
 document.addEventListener("DOMContentLoaded", () => {

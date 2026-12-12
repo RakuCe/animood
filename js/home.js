@@ -1,6 +1,6 @@
 /* トップカード */
 document.addEventListener("DOMContentLoaded", () => {
-  if (document.body.dataset.page !== "home") return;
+  if (document.body.dataset.page !== "home" && document.body.dataset.page !== "rankings") return;
 
   const cards = $$('[data-visual-card]');
   const candidates = WORKS.filter(work => work && work.img && work.title);
@@ -266,13 +266,25 @@ function initRankCarousel(root, ids) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  if (document.body.dataset.page !== "home") return;
-  const rows = [
-    ["rank-watched", "watched"],
-    ["rank-watching", "watching"],
-    ["rank-want", "want"]
-  ];
+  if (document.body.dataset.page !== "home" && document.body.dataset.page !== "rankings") return;
+  const rows = [...document.querySelectorAll(".rank-row[data-status]")].map(el => [el.id, el.dataset.status]);
   const base = (POPULAR_API || "").replace(/\/$/, "");
+  const idsFrom = data => (Array.isArray(data) ? data : []).map(x => x.id || x).filter(Boolean);
+  const loadStatus = status => fetch(base + "/popular?status=" + status + "&limit=20")
+    .then(r => r.ok ? r.json() : [])
+    .catch(() => []);
+  const loadTotal = () => Promise.all(["watched", "watching", "want"].map(loadStatus)).then(lists => {
+    const map = new Map();
+    lists.forEach(arr => {
+      (Array.isArray(arr) ? arr : []).forEach(x => {
+        const id = x && (x.id || x);
+        if (!id) return;
+        const n = Number(x.n);
+        map.set(id, (map.get(id) || 0) + (Number.isFinite(n) && n > 0 ? n : 1));
+      });
+    });
+    return [...map.entries()].sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0]))).map(([id]) => id);
+  });
   rows.forEach(([elId, status]) => {
     const el = document.getElementById(elId);
     if (!el) return;
@@ -280,12 +292,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const go = (ids) => initRankCarousel(el, ids);
     go([]);
     if (!base) return;
-    fetch(base + "/popular?status=" + status + "&limit=20")
-      .then(r => r.ok ? r.json() : [])
-      .then(data => {
-        const ids = (Array.isArray(data) ? data : []).map(x => x.id || x).filter(Boolean);
-        go(ids);
-      })
-      .catch(() => go([]));
+    const req = (status === "total" || status === "all")
+      ? loadTotal()
+      : loadStatus(status).then(idsFrom);
+    req.then(ids => go(ids)).catch(() => go([]));
   });
 });
