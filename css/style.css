@@ -3601,8 +3601,7 @@ body[data-page="home"] .steps {
   display: block;
   margin: 28px 0 80px;
 }
-body[data-page="home"] .steps-title,
-body[data-page="rankings"] .steps-title {
+body[data-page="home"] .steps-title {
   text-align: center;
   font-size: clamp(1.5rem, 3.4vw, 2.1rem);
   font-weight: 800;
@@ -3766,8 +3765,7 @@ body[data-page="list"] #season-filter {
   field-sizing: content;
 }
 
-body[data-page="home"] .rank-row,
-body[data-page="rankings"] .rank-row {
+body[data-page="home"] .rank-row {
   margin: 8px max(-233px, calc(50% - 50vw + 8px)) 40px;
   width: auto;
   padding: 0;

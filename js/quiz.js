@@ -126,7 +126,8 @@ function computeScores() {
   });
   Object.keys(axisPts).forEach(a => axisPts[a] = Math.max(0, axisPts[a]));
 
-  const candidates = includeChecked ? WORKS : WORKS.filter(work => !isFav(work.id));
+  const useChecked = arguments.length ? arguments[0] : includeChecked;
+  const candidates = useChecked ? WORKS : WORKS.filter(work => !isFav(work.id));
   return candidates.map(work => {
     let score = 0;
     for (const [axis, pt] of Object.entries(axisPts)) {
@@ -140,7 +141,7 @@ function computeScores() {
 }
 
 /* 上位から9作品を選ぶ(同じメインジャンルが3作品以上連続しないように調整) */
-function pickRecommendations(scored) {
+function pickRecommendations(scored, shuffle = true) {
   const picked = [], genreCount = {};
   for (const s of scored) {
     const g = s.work.genres[0] || "その他";
@@ -149,10 +150,11 @@ function pickRecommendations(scored) {
     picked.push(s);
     if (picked.length === 9) break;
   }
-  /* 優劣はつけず、ランダムな順で並べる */
-  for (let i = picked.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [picked[i], picked[j]] = [picked[j], picked[i]];
+  if (shuffle) {
+    for (let i = picked.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [picked[i], picked[j]] = [picked[j], picked[i]];
+    }
   }
   return picked;
 }
