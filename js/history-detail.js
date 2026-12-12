@@ -9,19 +9,19 @@ document.addEventListener("DOMContentLoaded", () => {
     return;
   }
   Object.keys(answers).forEach(k => delete answers[k]);
-  if (entry.answers && typeof entry.answers === "object") {
-    Object.keys(entry.answers).forEach(k => {
-      const v = entry.answers[k];
-      answers[k] = typeof v === "number" ? v : Number(v);
-    });
-  }
+  const raw = entry.answers && typeof entry.answers === "object" ? entry.answers : {};
+  Object.keys(raw).forEach(k => {
+    const v = Number(raw[k]);
+    if (Number.isFinite(v)) answers[k] = v;
+  });
   const paint = () => {
     $("#trend-text").textContent = entry.trend || "";
     $("#trend-chips").innerHTML = (entry.chips || []).map(c => `<span class="chip trend-chip">${esc(c)}</span>`).join("");
     const grid = $("#result-grid");
     grid.innerHTML = "";
-    if (typeof computeScores === "function" && Object.keys(answers).length) {
-      const recs = pickRecommendations(computeScores(includeChecked), false);
+    const scored = computeScores(includeChecked);
+    const recs = pickRecommendations(scored, false);
+    if (recs.length) {
       recs.forEach(({ work }) => grid.appendChild(createCard(work)));
     } else {
       (entry.ids || []).forEach(id => {
@@ -32,7 +32,8 @@ document.addEventListener("DOMContentLoaded", () => {
   };
   paint();
   const includeToggle = $("#include-checked-toggle");
-  includeToggle?.addEventListener("click", () => {
+  includeToggle?.addEventListener("click", e => {
+    e.preventDefault();
     includeChecked = !includeChecked;
     includeToggle.classList.toggle("is-on", includeChecked);
     includeToggle.setAttribute("aria-pressed", String(includeChecked));

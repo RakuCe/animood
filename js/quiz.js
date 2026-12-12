@@ -114,10 +114,12 @@ function computeScores() {
   const prefs = {}; // 5段階評価のパラメータ好み
 
   QUESTIONS.forEach(q => {
-    const v = answers[q.id];
+    const v = Number(answers[q.id]);
+    if (!Number.isFinite(v)) return;
     if (q.type === "choice") {
-      const w = q.options[v].w;
-      for (const [axis, pt] of Object.entries(w)) axisPts[axis] += pt;
+      const opt = q.options[v];
+      if (!opt || !opt.w) return;
+      for (const [axis, pt] of Object.entries(opt.w)) axisPts[axis] += pt;
     } else {
       if (q.param) prefs[q.param] = v;
       (q.plus  || []).forEach(([axis, m]) => axisPts[axis] += (v - 3) * m);
