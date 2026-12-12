@@ -1,6 +1,7 @@
 document.addEventListener("DOMContentLoaded", () => {
   if (document.body.dataset.page !== "history") return;
   const list = $("#history-list");
+  if (!list) return;
   let hist = [];
   try { hist = JSON.parse(localStorage.getItem("animood-quiz-history") || "[]"); } catch { hist = []; }
   hist.sort((a, b) => (b.t || 0) - (a.t || 0));
@@ -35,17 +36,17 @@ document.addEventListener("DOMContentLoaded", () => {
       location.href = "../html/history-detail.html?t=" + encodeURIComponent(entry.t);
     });
     list.appendChild(btn);
-    const strip = btn.querySelector(".history-strip");
+    const elStrip = btn.querySelector(".history-strip");
     const tune = () => {
-      if (!strip) return;
-      const loop = Math.max(1, strip.scrollWidth / 2);
-      strip.style.animationDuration = (loop / 22) + "s";
+      if (!elStrip) return;
+      const loop = Math.max(1, elStrip.scrollWidth / 2);
+      elStrip.style.animationDuration = (loop / 22) + "s";
     };
-    const imgs = btn.querySelectorAll(".history-strip img");
-    if (!imgs.length) tune();
+    const elImgs = btn.querySelectorAll(".history-strip img");
+    if (!elImgs.length) tune();
     else {
-      let left = imgs.length;
-      imgs.forEach(img => {
+      let left = elImgs.length;
+      elImgs.forEach(img => {
         if (img.complete) { if (--left === 0) tune(); }
         else img.addEventListener("load", () => { if (--left === 0) tune(); }, { once: true });
       });

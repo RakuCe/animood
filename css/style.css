@@ -3754,7 +3754,8 @@ body[data-page="list"] #season-filter {
   field-sizing: content;
 }
 
-body[data-page="home"] .rank-row {
+body[data-page="home"] .rank-row,
+body[data-page="rankings"] .rank-row {
   margin: 8px max(-233px, calc(50% - 50vw + 8px)) 40px;
   width: auto;
   padding: 0;
