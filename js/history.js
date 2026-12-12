@@ -35,5 +35,20 @@ document.addEventListener("DOMContentLoaded", () => {
       location.href = "../html/history-detail.html?t=" + encodeURIComponent(entry.t);
     });
     list.appendChild(btn);
+    const strip = btn.querySelector(".history-strip");
+    const tune = () => {
+      if (!strip) return;
+      const loop = Math.max(1, strip.scrollWidth / 2);
+      strip.style.animationDuration = (loop / 22) + "s";
+    };
+    const imgs = btn.querySelectorAll(".history-strip img");
+    if (!imgs.length) tune();
+    else {
+      let left = imgs.length;
+      imgs.forEach(img => {
+        if (img.complete) { if (--left === 0) tune(); }
+        else img.addEventListener("load", () => { if (--left === 0) tune(); }, { once: true });
+      });
+    }
   });
 });
