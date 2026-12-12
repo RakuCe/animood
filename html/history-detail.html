@@ -19,8 +19,8 @@
       document.documentElement.setAttribute("data-theme", theme);
     })();
   </script>
-  <link rel="stylesheet" href="../css/style.css?v=174">
-  <link rel="icon" href="../img/favicon.png?v=174">
+  <link rel="stylesheet" href="../css/style.css?v=176">
+  <link rel="icon" href="../img/favicon.png?v=176">
 </head>
 <body data-page="history">
 
@@ -110,6 +110,15 @@
       </div>
       <h2 class="page-head" style="padding:0 0 6px; text-align:center;">おすすめのアニメ 9作品</h2>
       <p class="result-note">画像を押すと詳細が開きます。</p>
+      <div class="diagnose-area" style="padding-top:0;margin-bottom:18px;">
+        <div class="diagnose-action-wrap">
+          <button id="include-checked-toggle" class="include-checked-toggle is-on" type="button" aria-pressed="true">
+            <span class="include-checked-icon" aria-hidden="true">✓</span>
+            <span class="include-checked-copy"><strong>チェックした作品を含む</strong></span>
+            <span class="include-checked-switch" aria-hidden="true"><i></i></span>
+          </button>
+        </div>
+      </div>
       <div id="result-grid" class="grid"></div>
       <div class="result-actions">
         <a class="btn-grad" href="../html/history.html">履歴一覧へ戻る</a>
@@ -124,8 +133,10 @@
     <p>© 2026 Raku*C.</p>
   </footer>
 
-  <script src="../js/data.js?v=174"></script>
-  <script src="../js/common.js?v=174"></script>
-  <script src="../js/history-detail.js?v=174"></script>
+  <script src="../js/data.js?v=176"></script>
+  <script src="../js/questions.js?v=176"></script>
+  <script src="../js/common.js?v=176"></script>
+  <script src="../js/quiz.js?v=176"></script>
+  <script src="../js/history-detail.js?v=176"></script>
 </body>
 </html>

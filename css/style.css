@@ -770,6 +770,9 @@ html.theme-transition .theme-icon {
  * ===================================================================== */
 .result { max-width: 1080px; margin: 0 auto; padding: 10px 20px 70px; }
 .result-head {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   text-align: center; margin-bottom: 30px;
   background-color: #ffffff;
   border: 1px solid var(--border);
@@ -779,7 +782,16 @@ html.theme-transition .theme-icon {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-[data-theme="dark"] .result-head {
+.result-head::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: #ffffff;
+  pointer-events: none;
+}
+[data-theme="dark"] .result-head,
+[data-theme="dark"] .result-head::before {
   background-color: #1e1a30;
 }
 .result-head h2 { font-size: 1.4rem; margin-bottom: 10px; }
@@ -3945,7 +3957,7 @@ body[data-page="rankings"] .rank-row {
   transform-origin: center center;
   transition: transform .3s;
 }
-.history-item:hover .history-zoom { transform: scale(1.08); }
+.history-item:hover .history-zoom { transform: scale(1.05); }
 .history-strip img {
   height: 100%;
   width: auto;
@@ -3979,4 +3991,20 @@ body[data-page="history"] .result-head {
 [data-theme="dark"] body[data-page="quiz"] .result-head,
 [data-theme="dark"] body[data-page="history"] .result-head {
   background-color: #1e1a30 !important;
+}
+
+body[data-page="history"] .diagnose-area {
+  text-align: center;
+}
+body[data-page="history"] .diagnose-action-wrap {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  position: relative;
+}
+body[data-page="history"] .include-checked-toggle {
+  position: static;
+  left: auto;
+  top: auto;
+  transform: none;
 }

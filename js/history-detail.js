@@ -8,12 +8,40 @@ document.addEventListener("DOMContentLoaded", () => {
     $("#trend-text").textContent = "この診断結果は見つかりませんでした。";
     return;
   }
-  $("#trend-text").textContent = entry.trend || "";
-  $("#trend-chips").innerHTML = (entry.chips || []).map(c => `<span class="chip trend-chip">${esc(c)}</span>`).join("");
-  const grid = $("#result-grid");
-  grid.innerHTML = "";
-  (entry.ids || []).forEach(id => {
-    const work = findWork(id);
-    if (work) grid.appendChild(createCard(work));
+  if (entry.answers && typeof entry.answers === "object") {
+    Object.keys(answers).forEach(k => delete answers[k]);
+    Object.assign(answers, entry.answers);
+  }
+  const paint = () => {
+    $("#trend-text").textContent = entry.trend || "";
+    $("#trend-chips").innerHTML = (entry.chips || []).map(c => `<span class="chip trend-chip">${esc(c)}</span>`).join("");
+    const grid = $("#result-grid");
+    grid.innerHTML = "";
+    if (entry.answers && typeof computeScores === "function") {
+      const recs = pickRecommendations(computeScores());
+      const axisPts = {};
+      Object.keys(AXES).forEach(a => axisPts[a] = 0);
+      QUESTIONS.forEach(q => {
+        const v = answers[q.id];
+        if (v === undefined) return;
+        if (q.type === "choice") {
+          for (const [axis, pt] of Object.entries(q.options[v].w)) axisPts[axis] += pt;
+        }
+      });
+      recs.forEach(({ work }) => grid.appendChild(createCard(work, reasonTagsFor(work, axisPts))));
+    } else {
+      (entry.ids || []).forEach(id => {
+        const work = findWork(id);
+        if (work) grid.appendChild(createCard(work));
+      });
+    }
+  };
+  paint();
+  const includeToggle = $("#include-checked-toggle");
+  includeToggle?.addEventListener("click", () => {
+    includeChecked = !includeChecked;
+    includeToggle.classList.toggle("is-on", includeChecked);
+    includeToggle.setAttribute("aria-pressed", String(includeChecked));
+    paint();
   });
 });

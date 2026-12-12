@@ -42,6 +42,10 @@ function axisMatch(axis, work) {
 
 const answers = {}; // { 質問id: 選択肢index or 1〜5 }
 let includeChecked = true;
+let lastSavedFingerprint = "";
+function answersFingerprint() {
+  return QUESTIONS.map(q => String(answers[q.id])).join("|");
+}
 
 function renderQuestions() {
   const box = $("#question-list");
@@ -62,6 +66,9 @@ function renderQuestions() {
         b.classList.add("selected");
         answers[q.id] = Number(b.dataset.v);
         updateProgress();
+        const cards = $$(".q-card");
+        const i = cards.indexOf(sec);
+        if (cards[i + 1]) cards[i + 1].scrollIntoView({ behavior: "smooth", block: "center" });
       }));
     } else {
       sec.innerHTML = `
@@ -78,6 +85,9 @@ function renderQuestions() {
         b.classList.add("selected");
         answers[q.id] = Number(b.dataset.v);
         updateProgress();
+        const cards = $$(".q-card");
+        const i = cards.indexOf(sec);
+        if (cards[i + 1]) cards[i + 1].scrollIntoView({ behavior: "smooth", block: "center" });
       }));
     }
     box.appendChild(sec);
@@ -198,6 +208,9 @@ function showResult() {
   const result = $("#result");
   result.hidden = false;
   result.scrollIntoView({ behavior: "smooth" });
+  const fp = answersFingerprint();
+  if (fp === lastSavedFingerprint) return;
+  lastSavedFingerprint = fp;
   try {
     const key = "animood-quiz-history";
     const hist = JSON.parse(localStorage.getItem(key) || "[]");
@@ -205,7 +218,8 @@ function showResult() {
       t: Date.now(),
       trend: $("#trend-text")?.textContent || "",
       chips: top.length ? top.map(([a]) => AXES[a].label) : ["バランス型"],
-      ids: recs.map(({ work }) => work.id)
+      ids: recs.map(({ work }) => work.id),
+      answers: { ...answers }
     });
     localStorage.setItem(key, JSON.stringify(hist.slice(0, 30)));
   } catch {}
@@ -221,6 +235,7 @@ document.addEventListener("DOMContentLoaded", () => {
     includeChecked = !includeChecked;
     includeToggle.classList.toggle("is-on", includeChecked);
     includeToggle.setAttribute("aria-pressed", String(includeChecked));
+    if ($("#result") && !$("#result").hidden) showResult();
   });
 
   $("#diagnose-btn").addEventListener("click", () => {
@@ -239,6 +254,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   $("#retry-btn").addEventListener("click", () => {
     Object.keys(answers).forEach(k => delete answers[k]);
+    lastSavedFingerprint = "";
     $$(".q-opt.selected, .scale-btn.selected").forEach(b => b.classList.remove("selected"));
     $("#result").hidden = true;
     includeChecked = true;
