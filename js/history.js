@@ -25,7 +25,7 @@ document.addEventListener("DOMContentLoaded", () => {
       `<img src="${esc(resolveImageUrl(thumbImagePath(w.img)))}" alt="">`
     ).join("");
     btn.innerHTML = `
-      <div class="history-bg"><div class="history-strip">${strip || ""}</div></div>
+      <div class="history-bg"><div class="history-zoom"><div class="history-strip">${strip || ""}</div></div></div>
       <div class="history-body">
         <p class="history-date">${fmt(entry.t)}</p>
         <p class="history-trend">${esc(entry.trend || "")}</p>
