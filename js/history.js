@@ -13,7 +13,7 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   if (!hist.length) {
-    list.innerHTML = `<div class="empty-box is-visible"><span class="empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 5.5v5h5"/><path d="M12 8v4l2.5 1.5"/><g stroke="#e05252" stroke-width="2.35"><path d="m15.2 14.8 5.4 5.4"/><path d="m20.6 14.8-5.4 5.4"/></g></svg></span><p>診断履歴がありません。</p><p><a href="../html/quiz.html"><strong>気分診断</strong></a>で診断しよう！</p></div>`;
+    list.innerHTML = `<div class="empty-box is-visible"><span class="empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 5.5v5h5"/><path d="M12 8v4l2.5 1.5"/><text x="18.4" y="21.2" fill="#ffd23f" stroke="none" font-size="12" font-weight="700" text-anchor="middle" font-family="sans-serif">?</text></svg></span><p>診断履歴がありません。</p><p><a href="../html/quiz.html"><strong>気分診断</strong></a>で診断しよう！</p></div>`;
     return;
   }
 
