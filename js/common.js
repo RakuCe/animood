@@ -3,8 +3,9 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g,
   c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-const WORK_BY_ID = new Map(WORKS.map(w => [w.id, w]));
-const findWork = id => WORK_BY_ID.get(id);
+WORKS.forEach(w => { if (w && w.id != null) w.id = String(w.id).trim(); });
+const WORK_BY_ID = new Map(WORKS.filter(w => w && w.id).map(w => [w.id, w]));
+const findWork = id => WORK_BY_ID.get(String(id || "").trim());
 
 
 const ANILIST_API_URL = "https://graphql.anilist.co";
@@ -540,8 +541,17 @@ function syncExistingPopular() {
 const FAV_KEY = "anidiag-favs";
 const FAV_STATUS_KEY = "anidiag-fav-status";
 
-const getFavs = () => JSON.parse(localStorage.getItem(FAV_KEY) || "[]");
-const isFav   = id => getFavs().includes(id);
+function getFavs() {
+  try {
+    const v = JSON.parse(localStorage.getItem(FAV_KEY) || "[]");
+    if (!Array.isArray(v)) return [];
+    return [...new Set(v.map(id => String(id).trim()).filter(Boolean))];
+  } catch { return []; }
+}
+function setFavs(ids) {
+  try { localStorage.setItem(FAV_KEY, JSON.stringify([...new Set((ids || []).map(id => String(id).trim()).filter(Boolean))])); } catch {}
+}
+const isFav = id => getFavs().includes(String(id || "").trim());
 
 function getFavStatuses() {
   try { return JSON.parse(localStorage.getItem(FAV_STATUS_KEY) || "{}"); }
@@ -554,12 +564,14 @@ function getFavStatus(id) {
 }
 
 function setFavStatus(id, status) {
-  if (!["watched", "watching", "want"].includes(status)) return;
+  id = String(id || "").trim();
+  if (!id || !["watched", "watching", "want"].includes(status)) return;
+  if (!isFav(id)) setFavs([...getFavs(), id]);
   const statuses = getFavStatuses();
   const prev = ["watched", "watching", "want"].includes(statuses[id]) ? statuses[id] : (isFav(id) ? "watched" : null);
-  if (prev === status && isFav(id)) return;
+  if (prev === status && isFav(id) && statuses[id] === status) return;
   statuses[id] = status;
-  localStorage.setItem(FAV_STATUS_KEY, JSON.stringify(statuses));
+  try { localStorage.setItem(FAV_STATUS_KEY, JSON.stringify(statuses)); } catch {}
   syncFavButtons();
   document.dispatchEvent(new CustomEvent("fav-status-changed"));
   if (prev && prev !== status) reportPopular(id, prev, false);
@@ -567,18 +579,16 @@ function setFavStatus(id, status) {
 }
 
 function toggleFav(id) {
+  id = String(id || "").trim();
   let favs = getFavs();
   const was = favs.includes(id);
   if (was) {
     const st = getFavStatus(id);
-    const votes = getVotes();
-    if (!votes[st + ":" + id] && !was) return;
     favs = favs.filter(f => f !== id);
-    localStorage.setItem(FAV_KEY, JSON.stringify(favs));
+    setFavs(favs);
     reportPopular(id, st, false);
   } else {
-    favs = [...favs, id];
-    localStorage.setItem(FAV_KEY, JSON.stringify(favs));
+    setFavs([...favs, id]);
     reportPopular(id, getFavStatus(id), true);
   }
   syncFavButtons();
@@ -748,13 +758,6 @@ function createFavStatusControl(id, onChange) {
         return;
       }
       if (isFav(id) && getFavStatus(id) === status) return;
-      if (!isFav(id)) {
-        let favs = getFavs();
-        favs = [...favs, id];
-        localStorage.setItem(FAV_KEY, JSON.stringify(favs));
-        syncFavButtons();
-        document.dispatchEvent(new CustomEvent("fav-changed"));
-      }
       setFavStatus(id, status);
       update();
       if (typeof onChange === "function") onChange();
