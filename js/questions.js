@@ -1,166 +1,127 @@
 const QUESTIONS = [
-  /* ---------- 選択式 ---------- */
+  /* 選択式：同じ軸を重ねない。対立する好みは同じ問に置く */
   {
     id: "q1", type: "choice",
-    text: "今の気分に一番近いのはどれ?",
+    text: "今いちばん欲しい気分はどれ?",
     options: [
-      { label: "ドカンと熱くなりたい", w: { action: 3 } },
-      { label: "キュンとときめきたい", w: { love: 3 } },
-      { label: "ふふっと笑いたい",     w: { comedy: 3 } },
-      { label: "じっくり考え込みたい", w: { mystery: 3 } }
+      { label: "熱くなってスカッとしたい", w: { action: 3 } },
+      { label: "ときめき・恋愛がほしい",   w: { love: 3 } },
+      { label: "笑って気分を上げたい",     w: { comedy: 3 } },
+      { label: "謎や考察に没頭したい",     w: { mystery: 3 } },
+      { label: "ほっこり癒やされたい",     w: { daily: 3 } }
     ]
   },
   {
     id: "q2", type: "choice",
-    text: "もし異世界に行けるなら?",
+    text: "物語の舞台はどれがいい?",
     options: [
-      { label: "最強の力で無双したい",           w: { fantasy: 2, action: 2 } },
-      { label: "まったり暮らしたい",             w: { fantasy: 2, daily: 2 } },
-      { label: "美味しいものを食べ歩きたい",     w: { fantasy: 1, gourmet: 3 } },
-      { label: "行かない。現実の物語がいい",     w: { daily: 2, drama: 1 } }
-    ]
-  },
-  {
-    id: "q9", type: "choice",
-    text: "いちばん観たい舞台(世界観)は?",
-    options: [
-      { label: "剣と魔法の世界",   w: { fantasy: 3 } },
-      { label: "現代の日常",       w: { daily: 3 } },
-      { label: "近未来・宇宙",     w: { sf: 3 } },
+      { label: "剣と魔法・異世界", w: { fantasy: 3 } },
+      { label: "今の現実に近い日常", w: { daily: 2 } },
+      { label: "近未来・宇宙・SF", w: { sf: 3 } },
       { label: "どこでもいい", w: {} }
     ]
   },
   {
-    id: "q10", type: "choice",
-    text: "好きな主人公のタイプは?",
+    id: "q3", type: "choice",
+    text: "バトルや対立の描き方は?",
     options: [
-      { label: "圧倒的な強さの無双系", w: { action: 2, fantasy: 1 } },
-      { label: "頭脳で勝負する策士",   w: { mystery: 3 } },
-      { label: "平凡だけど優しい人",   w: { daily: 2, love: 1 } },
-      { label: "闇を抱えたアウトロー", w: { dark: 3 } }
+      { label: "熱い戦いが主軸でいい",     w: { action: 3 } },
+      { label: "頭脳戦・心理戦がいい",     w: { mystery: 2, dark: 1 } },
+      { label: "大規模なSF・メカ戦",       w: { sf: 2, action: 1 } },
+      { label: "争いはほぼなくていい",     w: {} }
     ]
   },
   {
-    id: "q16", type: "choice",
-    text: "理想の休日の過ごし方に近いのは?",
+    id: "q4", type: "choice",
+    text: "恋愛要素の比重は?",
     options: [
-      { label: "体を動かす・何かに打ち込む", w: { sports: 3 } },
-      { label: "音楽やライブを楽しむ",       w: { music: 3 } },
-      { label: "のんびり家で過ごす",         w: { daily: 2 } },
-      { label: "友達とわいわい騒ぐ",         w: { comedy: 2 } }
+      { label: "恋愛が主軸がいい",     w: { love: 3 } },
+      { label: "サブで少しあればいい", w: { love: 1 } },
+      { label: "ほぼなくていい",       w: {} }
     ]
   },
   {
-    id: "q17", type: "choice",
-    text: "バトルものを観るなら、どれがいい?",
+    id: "q5", type: "choice",
+    text: "観終わったあとに残ってほしいのは?",
     options: [
-      { label: "少年漫画的な熱い戦い",     w: { action: 3 } },
-      { label: "デスゲーム・心理戦",       w: { mystery: 2, dark: 1 } },
-      { label: "ロボット・SFの大規模戦闘", w: { sf: 2, action: 1 } },
-      { label: "バトルはなくてもいい",     w: { daily: 1, drama: 1 } }
-    ]
-  },
-  {
-    id: "q18", type: "choice",
-    text: "観終わった後に残ってほしいのは?",
-    options: [
-      { label: "爽快感・スカッと感",       w: { action: 2, comedy: 1 } },
-      { label: "余韻・考えさせられる感じ", w: { mystery: 1, drama: 2 } },
-      { label: "胸キュン・ときめき",       w: { love: 2 } },
-      { label: "癒やし・ほっこり",         w: { daily: 2 } }
+      { label: "爽快感",           w: { action: 1, comedy: 1 } },
+      { label: "余韻・感動",       w: { drama: 3 } },
+      { label: "ほっこりした安心", w: { daily: 2 } },
+      { label: "特にこだわらない", w: {} }
     ]
   },
 
-  /* ---------- 5段階評価 ---------- */
-  {
-    id: "q3", type: "scale",
-    text: "今はとにかく笑いたい。",
-    low: "思わない", high: "とてもそう思う",
-    param: null,
-    plus: [["comedy", 1]], minus: []
-  },
-  {
-    id: "q4", type: "scale",
-    text: "重厚でシリアスな物語に浸りたい。",
-    low: "軽い話がいい", high: "重い話がいい",
-    param: "serious",
-    plus: [["drama", 0.5], ["dark", 0.5]], minus: [["comedy", 1]]
-  },
-  {
-    id: "q5", type: "scale",
-    text: "テンポの速い展開が好きだ。",
-    low: "ゆっくりがいい", high: "速い方がいい",
-    param: "tempo",
-    plus: [["action", 0.5]], minus: [["daily", 0.5]]
-  },
+  /* 5段階①：両極の度合い（1＝左の極、5＝右の極。気にしないではない） */
   {
     id: "q6", type: "scale",
-    text: "複雑な伏線や謎解きがある話が好きだ。",
-    low: "単純な話がいい", high: "複雑な話がいい",
-    param: "story",
-    plus: [["mystery", 0.7]], minus: []
+    text: "今ほしいトーンは?",
+    low: "明るく軽い", high: "重くシリアス",
+    param: "serious",
+    plus: [["drama", 0.4], ["dark", 0.3]], minus: [["comedy", 0.6]]
   },
   {
     id: "q7", type: "scale",
-    text: "作画や映像の美しさは重視する。",
+    text: "展開のテンポは?",
+    low: "ゆっくり", high: "テンポよく",
+    param: "tempo",
+    plus: [], minus: []
+  },
+  {
+    id: "q8", type: "scale",
+    text: "伏線や謎の複雑さは?",
+    low: "単純でいい", high: "複雑がいい",
+    param: "story",
+    plus: [["mystery", 0.5]], minus: []
+  },
+  {
+    id: "q9", type: "scale",
+    text: "ダークで残酷な描写は?",
+    low: "苦手", high: "むしろ好き",
+    param: null,
+    plus: [["dark", 1]], minus: [["daily", 0.4]]
+  },
+
+  /* 5段階②：重視・欲しい度（1＝気にしない／いらない） */
+  {
+    id: "q10", type: "scale",
+    text: "作画・映像の美しさは重視する?",
     low: "気にしない", high: "かなり重視",
     param: "sakuga",
     plus: [], minus: []
   },
   {
-    id: "q8", type: "scale",
-    text: "音楽や主題歌も作品選びで重視する。",
+    id: "q11", type: "scale",
+    text: "音楽や主題歌は作品選びに効く?",
     low: "気にしない", high: "かなり重視",
     param: "music",
-    plus: [["music", 0.8]], minus: []
-  },
-  {
-    id: "q11", type: "scale",
-    text: "美味しそうなご飯シーンがあると嬉しい。",
-    low: "どうでもいい", high: "とても嬉しい",
-    param: null,
-    plus: [["gourmet", 1], ["daily", 0.3]], minus: []
+    plus: [["music", 0.9]], minus: []
   },
   {
     id: "q12", type: "scale",
-    text: "ドキドキ・ハラハラする展開が欲しい。",
-    low: "穏やかがいい", high: "スリルが欲しい",
+    text: "スポーツ競技の熱さは欲しい?",
+    low: "いらない", high: "とても欲しい",
     param: null,
-    plus: [["mystery", 0.5], ["dark", 0.5]], minus: [["daily", 0.5]]
+    plus: [["sports", 1.2]], minus: []
   },
   {
     id: "q13", type: "scale",
-    text: "恋愛要素は多い方がいい。",
-    low: "なくていい", high: "たっぷり欲しい",
+    text: "青春や成長の熱さは欲しい?",
+    low: "いらない", high: "とても欲しい",
     param: null,
-    plus: [["love", 1]], minus: []
+    plus: [["youth", 1.2]], minus: []
   },
   {
     id: "q14", type: "scale",
-    text: "感動して泣きたい気分だ。",
-    low: "そうでもない", high: "泣きたい",
+    text: "ご飯・グルメ描写は嬉しい?",
+    low: "いらない", high: "とても嬉しい",
     param: null,
-    plus: [["drama", 1]], minus: []
+    plus: [["gourmet", 1.2]], minus: []
   },
   {
     id: "q15", type: "scale",
-    text: "ダークで残酷な描写も平気だ。",
-    low: "苦手", high: "むしろ好き",
+    text: "感動して泣ける話は今ほしい?",
+    low: "いらない", high: "とてもほしい",
     param: null,
-    plus: [["dark", 1]], minus: []
-  },
-  {
-    id: "q19", type: "scale",
-    text: "キャラ同士の掛け合いやギャグのノリが好きだ。",
-    low: "苦手", high: "大好き",
-    param: null,
-    plus: [["comedy", 1]], minus: []
-  },
-  {
-    id: "q20", type: "scale",
-    text: "ゆるくてかわいい雰囲気に癒やされたい。",
-    low: "そうでもない", high: "癒やされたい",
-    param: null,
-    plus: [["daily", 1], ["comedy", 0.3]], minus: []
+    plus: [["drama", 1]], minus: []
   }
 ];

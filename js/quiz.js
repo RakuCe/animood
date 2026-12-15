@@ -22,8 +22,10 @@ const AXES = {
             genres: ["ホラー", "サスペンス"], tags: ["ダーク", "怪異", "残酷", "絶望", "呪い", "怨念", "ギャグホラー", "病みかわ", "重厚"] },
   sf:      { label: "SF・近未来", sentence: "SFや近未来の世界観に浸りたい気分",
             genres: ["SF", "メカ"], tags: ["宇宙", "ロボット", "近未来", "ポストアポカリプス", "終末世界", "巨大ロボ", "社会派"] },
-  sports:  { label: "スポーツ・青春", sentence: "熱い青春もので心を燃やしたい気分",
-            genres: ["スポーツ"], tags: ["部活", "青春", "ダンス", "成長", "師弟"] },
+  sports:  { label: "スポーツ", sentence: "競技やスポーツの熱さに浸りたい気分",
+            genres: ["スポーツ"], tags: ["スポーツ", "競技", "試合"] },
+  youth:   { label: "青春・成長", sentence: "青春や成長の熱さに心を燃やしたい気分",
+            genres: [], tags: ["部活", "青春", "成長", "師弟"] },
   music:   { label: "音楽・舞台", sentence: "音楽や舞台の高揚感を楽しみたい気分",
             genres: ["音楽"], tags: ["歌で戦う", "舞台", "歌劇学校", "アーティスト", "ダンス", "ラジオ"] },
   drama:   { label: "人間ドラマ・感動", sentence: "じんわり心に残る人間ドラマを味わいたい気分",
@@ -126,17 +128,18 @@ function computeScores() {
       (q.minus || []).forEach(([axis, m]) => axisPts[axis] -= (v - 3) * m);
     }
   });
-  Object.keys(axisPts).forEach(a => axisPts[a] = Math.max(0, axisPts[a]));
-
   const useChecked = arguments.length ? arguments[0] : includeChecked;
   const candidates = useChecked ? WORKS : WORKS.filter(work => !isFav(work.id));
   return candidates.map(work => {
     let score = 0;
     for (const [axis, pt] of Object.entries(axisPts)) {
-      if (pt > 0) score += pt * axisMatch(axis, work);
+      if (pt !== 0) score += pt * axisMatch(axis, work) * 2.2;
     }
     for (const [key, pref] of Object.entries(prefs)) {
-      score += (5 - Math.abs(pref - work.params[key])) * 1.5;
+      const have = Number(work.params[key]);
+      if (!Number.isFinite(have)) continue;
+      const diff = Math.abs(pref - have);
+      score += (2.4 - diff) * 1.8;
     }
     return { work, score };
   }).sort((a, b) => b.score - a.score);
@@ -144,11 +147,22 @@ function computeScores() {
 
 /* 上位から9作品を選ぶ(同じメインジャンルが3作品以上連続しないように調整) */
 function pickRecommendations(scored, shuffle = true) {
-  const picked = [], genreCount = {};
+  const picked = [], genreCount = {}, axisSeen = {};
+  const mainAxis = work => {
+    let best = "", n = -1;
+    for (const k of Object.keys(AXES)) {
+      const m = axisMatch(k, work);
+      if (m > n) { n = m; best = k; }
+    }
+    return best || "other";
+  };
   for (const s of scored) {
     const g = s.work.genres[0] || "その他";
+    const ax = mainAxis(s.work);
     if ((genreCount[g] || 0) >= 2) continue;
+    if ((axisSeen[ax] || 0) >= 3) continue;
     genreCount[g] = (genreCount[g] || 0) + 1;
+    axisSeen[ax] = (axisSeen[ax] || 0) + 1;
     picked.push(s);
     if (picked.length === 9) break;
   }
@@ -162,7 +176,14 @@ function pickRecommendations(scored, shuffle = true) {
 }
 
 /* 「おすすめする理由」として表示するタグを集める */
-function reasonTagsFor(work, axisPts) {
+const PARAM_MATCH_LABELS = {
+  sakuga: "作画の良さ",
+  story: "ストーリーの複雑さ",
+  serious: "シリアス度",
+  tempo: "テンポ",
+  music: "音楽"
+};
+function reasonTagsFor(work, axisPts, prefs = {}) {
   const topAxes = Object.entries(axisPts).filter(([, p]) => p > 0)
     .sort((a, b) => b[1] - a[1]).map(([a]) => a);
   const tags = [];
@@ -170,9 +191,17 @@ function reasonTagsFor(work, axisPts) {
     const a = AXES[axis];
     work.genres.forEach(g => { if (a.genres.includes(g) && !tags.includes(g)) tags.push(g); });
     work.tags.forEach(t => { if (a.tags.includes(t) && !tags.includes(t)) tags.push(t); });
-    if (tags.length >= 4) break;
+    if (tags.length >= 3) break;
   }
-  return tags.slice(0, 4);
+  PARAM_LABELS.forEach(([k]) => {
+    const pref = Number(prefs[k]);
+    const have = Number(work.params[k]);
+    if (!Number.isFinite(pref) || !Number.isFinite(have)) return;
+    if (pref >= 4 && have >= 4 && PARAM_MATCH_LABELS[k] && !tags.includes(PARAM_MATCH_LABELS[k])) {
+      tags.push(PARAM_MATCH_LABELS[k]);
+    }
+  });
+  return tags.slice(0, 5);
 }
 
 function showResult() {
@@ -195,8 +224,10 @@ function showResult() {
   const top = ranked.filter(([, p]) => p > 0).slice(0, 3);
   if (top.length) {
     $("#trend-text").textContent = AXES[top[0][0]].sentence + "のようです。";
-    $("#trend-chips").innerHTML = top.map(([a]) =>
-      `<span class="chip trend-chip">${esc(AXES[a].label)}</span>`).join("");
+    const paramChips = PARAM_LABELS.filter(([k]) => Number(prefs[k]) >= 4)
+      .map(([k]) => PARAM_MATCH_LABELS[k] || k);
+    $("#trend-chips").innerHTML = [...top.map(([a]) => AXES[a].label), ...paramChips]
+      .map(label => `<span class="chip trend-chip">${esc(label)}</span>`).join("");
   } else {
     $("#trend-text").textContent = "バランスよくいろいろ観たい気分のようです。";
     $("#trend-chips").innerHTML = `<span class="chip trend-chip">バランス型</span>`;
@@ -207,7 +238,7 @@ function showResult() {
   const grid = $("#result-grid");
   grid.innerHTML = "";
   recs.forEach(({ work }) =>
-    grid.appendChild(createCard(work, reasonTagsFor(work, axisPts))));
+    grid.appendChild(createCard(work, reasonTagsFor(work, axisPts, prefs))));
 
   const result = $("#result");
   result.hidden = false;
@@ -221,7 +252,9 @@ function showResult() {
     hist.unshift({
       t: Date.now(),
       trend: $("#trend-text")?.textContent || "",
-      chips: top.length ? top.map(([a]) => AXES[a].label) : ["バランス型"],
+      chips: (top.length ? top.map(([a]) => AXES[a].label) : ["バランス型"]).concat(
+        PARAM_LABELS.filter(([k]) => Number(prefs[k]) >= 4).map(([k]) => PARAM_MATCH_LABELS[k] || k)
+      ),
       ids: recs.map(({ work }) => work.id),
       answers: { ...answers }
     });

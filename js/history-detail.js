@@ -22,7 +22,21 @@ document.addEventListener("DOMContentLoaded", () => {
     const scored = computeScores(includeChecked);
     const recs = pickRecommendations(scored, false);
     if (recs.length) {
-      recs.forEach(({ work }) => grid.appendChild(createCard(work)));
+      const axisPts = {}; Object.keys(AXES).forEach(a => axisPts[a] = 0);
+      const prefs = {};
+      QUESTIONS.forEach(q => {
+        const v = answers[q.id];
+        if (!Number.isFinite(Number(v))) return;
+        if (q.type === "choice") {
+          const opt = q.options[v];
+          if (opt && opt.w) for (const [axis, pt] of Object.entries(opt.w)) axisPts[axis] += pt;
+        } else {
+          if (q.param) prefs[q.param] = v;
+          (q.plus  || []).forEach(([axis, m]) => axisPts[axis] += (v - 3) * m);
+          (q.minus || []).forEach(([axis, m]) => axisPts[axis] -= (v - 3) * m);
+        }
+      });
+      recs.forEach(({ work }) => grid.appendChild(createCard(work, reasonTagsFor(work, axisPts, prefs))));
     } else {
       (entry.ids || []).forEach(id => {
         const work = findWork(id);

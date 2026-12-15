@@ -269,7 +269,13 @@ document.addEventListener("DOMContentLoaded", () => {
   if (document.body.dataset.page !== "home" && document.body.dataset.page !== "rankings") return;
   const rows = [...document.querySelectorAll(".rank-row[data-status]")].map(el => [el.id, el.dataset.status]);
   const base = (POPULAR_API || "").replace(/\/$/, "");
-  const idsFrom = data => (Array.isArray(data) ? data : []).map(x => x.id || x).filter(Boolean);
+  const titleKey = id => (findWork(id)?.title || String(id));
+  const byCountThenKana = (a, b) => (b.n - a.n) || titleKey(a.id).localeCompare(titleKey(b.id), "ja");
+  const idsFrom = data => (Array.isArray(data) ? data : [])
+    .map(x => ({ id: x.id || x, n: Number(x.n) || 0 }))
+    .filter(x => x.id)
+    .sort(byCountThenKana)
+    .map(x => x.id);
   const loadStatus = status => fetch(base + "/popular?status=" + status + "&limit=20")
     .then(r => r.ok ? r.json() : [])
     .catch(() => []);
@@ -283,7 +289,10 @@ document.addEventListener("DOMContentLoaded", () => {
         map.set(id, (map.get(id) || 0) + (Number.isFinite(n) && n > 0 ? n : 1));
       });
     });
-    return [...map.entries()].sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0]))).map(([id]) => id);
+    return [...map.entries()]
+      .map(([id, n]) => ({ id, n }))
+      .sort(byCountThenKana)
+      .map(x => x.id);
   });
   rows.forEach(([elId, status]) => {
     const el = document.getElementById(elId);

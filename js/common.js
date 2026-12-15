@@ -822,8 +822,9 @@ function openPopup(id) {
 
   document.body.appendChild(backdrop);
   attachImageFallback($(".modal-img-wrap img", backdrop), work);
-  document.body.classList.add("no-scroll");
+  lockPageScroll();
   requestAnimationFrame(() => backdrop.classList.add("show"));
+  backdrop.addEventListener("wheel", trapBackdropScroll, { passive: false });
 
   const modalBody = $(".modal-body", backdrop);
   let popupCounts = { watched: 0, watching: 0, want: 0 };
@@ -894,9 +895,27 @@ function openPopup(id) {
   backdrop.addEventListener("click", e => { if (e.target === backdrop) closePopup(); });
 }
 
+function lockPageScroll() {
+  document.documentElement.classList.add("no-scroll");
+  document.body.classList.add("no-scroll");
+}
+function unlockPageScroll() {
+  document.documentElement.classList.remove("no-scroll");
+  document.body.classList.remove("no-scroll");
+}
+function trapBackdropScroll(e) {
+  const scroller = e.currentTarget;
+  if (!scroller) return;
+  const dy = e.deltaY != null ? e.deltaY : 0;
+  const top = scroller.scrollTop <= 0;
+  const bot = scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1;
+  if ((top && dy < 0) || (bot && dy > 0) || (top && bot)) {
+    e.preventDefault();
+  }
+}
 function closePopup() {
   const b = $(".modal-backdrop");
-  if (b) { b.remove(); document.body.classList.remove("no-scroll"); }
+  if (b) { b.remove(); unlockPageScroll(); }
 }
 
 document.addEventListener("keydown", e => { if (e.key === "Escape") closePopup(); });
@@ -926,7 +945,7 @@ function initSearch() {
     dd.innerHTML = hits.length
       ? hits.map(w => `
           <button class="search-item" data-id="${esc(w.id)}">
-            <img src="${esc(resolveImageUrl(w.img))}" alt="">
+            <img src="${esc(resolveImageUrl(thumbImagePath(w.img)))}" alt="">
             <span>${esc(w.title)}</span>
           </button>`).join("")
       : `<p class="search-empty">見つかりませんでした</p>`;

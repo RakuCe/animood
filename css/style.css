@@ -811,6 +811,11 @@ html.theme-transition .theme-icon {
 /* =====================================================================
  * ポップアップ(作品詳細)
  * ===================================================================== */
+html.no-scroll,
+body.no-scroll {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
 .modal-backdrop {
   position: fixed; inset: 0; z-index: 200;
   background: rgba(10, 8, 20, .35);
@@ -820,6 +825,8 @@ html.theme-transition .theme-icon {
   padding: 20px;
   opacity: 0; transition: opacity .2s;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 .modal-backdrop.show { opacity: 1; }
 .modal {
