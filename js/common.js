@@ -1013,6 +1013,66 @@ function initPageTop() {
   updateVisibility();
 }
 
+function initFullImagePreload() {
+  try {
+    if (navigator.connection && navigator.connection.saveData) return;
+  } catch {}
+  const page = document.body.dataset.page || "";
+  const hoverOnly = page === "list" || page === "search" || page === "favorites";
+  const seen = new Set();
+  const queue = [];
+  let pumping = false;
+  const srcOf = card => {
+    const id = card && card.dataset.workId;
+    const work = id ? findWork(id) : null;
+    return work && work.img ? resolveImageUrl(work.img) : "";
+  };
+  const enqueue = (src, front) => {
+    if (!src || seen.has(src)) return;
+    seen.add(src);
+    if (front) queue.unshift(src);
+    else queue.push(src);
+  };
+  const idle = cb => {
+    if (window.requestIdleCallback) window.requestIdleCallback(cb, { timeout: 2800 });
+    else setTimeout(cb, 900);
+  };
+  const pump = () => {
+    if (pumping) return;
+    const src = queue.shift();
+    if (!src) return;
+    pumping = true;
+    const img = new Image();
+    img.decoding = "async";
+    const next = () => { pumping = false; idle(pump); };
+    img.onload = next;
+    img.onerror = next;
+    img.src = src;
+  };
+  const onCard = (card, front) => {
+    enqueue(srcOf(card), front);
+    idle(pump);
+  };
+  document.addEventListener("pointerenter", e => {
+    const card = e.target.closest && e.target.closest(".card[data-work-id]");
+    if (card) onCard(card, true);
+  }, true);
+  document.addEventListener("touchstart", e => {
+    const card = e.target.closest && e.target.closest(".card[data-work-id]");
+    if (card) onCard(card, true);
+  }, { capture: true, passive: true });
+  if (!hoverOnly) {
+    const scan = () => $$(".card[data-work-id]").forEach(c => enqueue(srcOf(c), false));
+    scan();
+    idle(pump);
+    const grid = document.querySelector(".grid, .rank-track, #result-grid");
+    if (grid && window.MutationObserver) {
+      const mo = new MutationObserver(() => { scan(); idle(pump); });
+      mo.observe(grid, { childList: true, subtree: true });
+    }
+  }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   if (!document.querySelector(".bg-fx")) {
     const wrap = document.createElement("div");
@@ -1120,6 +1180,7 @@ document.addEventListener("DOMContentLoaded", () => {
   syncFavButtons();
   initPageTop();
   syncExistingPopular();
+  initFullImagePreload();
   document.addEventListener("keydown", function(e) {
     if (e.key === "F12") e.preventDefault();
   });
