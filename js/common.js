@@ -501,6 +501,7 @@ async function popularDeviceId() {
   }
 }
 const popularQueue = {};
+const popularRetry = {};
 const VOTE_KEY = "animood-votes";
 function getVotes() {
   try { return JSON.parse(localStorage.getItem(VOTE_KEY) || "{}"); }
@@ -509,25 +510,43 @@ function getVotes() {
 function setVotes(v) {
   try { localStorage.setItem(VOTE_KEY, JSON.stringify(v)); } catch {}
 }
-function reportPopular(id, status, added) {
+function reportPopular(id, status, added, force = false) {
   if (!POPULAR_API || !id || !["watched", "watching", "want"].includes(status)) return;
-  const votes = getVotes();
+  id = String(id).trim();
   const k = status + ":" + id;
+  const votes = getVotes();
   if (added) {
-    if (votes[k]) return;
+    if (votes[k] === 1 && !force) return;
     ["watched", "watching", "want"].forEach(st => { if (st !== status) delete votes[st + ":" + id]; });
-    votes[k] = 1;
-  } else {
-    if (!votes[k]) return;
-    delete votes[k];
+    setVotes(votes);
+  } else if (!votes[k] && !force) {
+    return;
   }
-  setVotes(votes);
   const run = () => popularDeviceId().then(did =>
     fetch(POPULAR_API.replace(/\/$/, "") + (added ? "/check" : "/uncheck"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: String(id), status, did })
-    }).catch(() => {})
+      body: JSON.stringify({ id, status, did })
+    }).then(res => {
+      if (!res.ok) throw new Error("popular " + res.status);
+      return res.json();
+    }).then(data => {
+      if (!data || data.ok === false) throw new Error("popular");
+      const next = getVotes();
+      if (added) {
+        ["watched", "watching", "want"].forEach(st => { if (st !== status) delete next[st + ":" + id]; });
+        next[k] = 1;
+      } else {
+        delete next[k];
+      }
+      setVotes(next);
+      popularRetry["a:" + k] = 0;
+      popularRetry["u:" + k] = 0;
+    }).catch(() => {
+      const rk = (added ? "a:" : "u:") + k;
+      popularRetry[rk] = (popularRetry[rk] || 0) + 1;
+      if (popularRetry[rk] <= 5) setTimeout(() => reportPopular(id, status, added, true), 1600 * popularRetry[rk]);
+    })
   );
   popularQueue[id] = (popularQueue[id] || Promise.resolve()).catch(() => {}).then(run);
 }
@@ -889,7 +908,22 @@ function openPopup(id) {
   if (base) {
     fetch(base + "/counts?id=" + encodeURIComponent(work.id))
       .then(r => r.ok ? r.json() : null)
-      .then(d => { if (d) { popupCounts = d; renderCounts(popupCounts); } })
+      .then(d => {
+        if (d) { popupCounts = d; renderCounts(popupCounts); }
+        if (isFav(work.id)) {
+          const st = getFavStatus(work.id);
+          const sent = getVotes()[st + ":" + work.id] === 1;
+          if (!sent) {
+            reportPopular(work.id, st, true, true);
+            setTimeout(() => {
+              fetch(base + "/counts?id=" + encodeURIComponent(work.id))
+                .then(r => r.ok ? r.json() : null)
+                .then(d2 => { if (d2) { popupCounts = d2; renderCounts(popupCounts); } })
+                .catch(() => {});
+            }, 900);
+          }
+        }
+      })
       .catch(() => {});
   }
   loadAniListInfo(work, backdrop);
