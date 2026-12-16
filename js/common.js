@@ -574,9 +574,17 @@ function reportPopular(id, status, added) {
 }
 function syncExistingPopular() {
   if (!POPULAR_API) return;
-  const key = "animood-popular-synced-v1";
+  const key = "animood-popular-synced-v2";
   try { if (localStorage.getItem(key)) return; } catch { return; }
-  getFavs().forEach(id => reportPopular(id, getFavStatus(id), true));
+  const favs = getFavs();
+  const votes = getVotes();
+  favs.forEach(id => {
+    ["watched", "watching", "want"].forEach(st => delete votes[st + ":" + id]);
+  });
+  setVotes(votes);
+  favs.forEach((id, i) => {
+    setTimeout(() => reportPopular(id, getFavStatus(id), true), 80 * i);
+  });
   try { localStorage.setItem(key, "1"); } catch {}
 }
 const FAV_KEY = "anidiag-favs";
