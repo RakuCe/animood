@@ -501,6 +501,8 @@ async function popularDeviceId() {
   }
 }
 const popularQueue = {};
+const popularTimer = {};
+const popularDesired = {};
 const popularRetry = {};
 const VOTE_KEY = "animood-votes";
 function getVotes() {
@@ -510,45 +512,65 @@ function getVotes() {
 function setVotes(v) {
   try { localStorage.setItem(VOTE_KEY, JSON.stringify(v)); } catch {}
 }
-function reportPopular(id, status, added, force = false) {
-  if (!POPULAR_API || !id || !["watched", "watching", "want"].includes(status)) return;
-  id = String(id).trim();
-  const k = status + ":" + id;
+function cloudVoteStatus(id) {
   const votes = getVotes();
-  if (added) {
-    if (votes[k] === 1 && !force) return;
-    ["watched", "watching", "want"].forEach(st => { if (st !== status) delete votes[st + ":" + id]; });
-    setVotes(votes);
-  } else if (!votes[k] && !force) {
-    return;
+  for (const st of ["watched", "watching", "want"]) {
+    if (votes[st + ":" + id] === 1) return st;
   }
-  const run = () => popularDeviceId().then(did =>
-    fetch(POPULAR_API.replace(/\/$/, "") + (added ? "/check" : "/uncheck"), {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id, status, did })
-    }).then(res => {
-      if (!res.ok) throw new Error("popular " + res.status);
-      return res.json();
-    }).then(data => {
-      if (!data || data.ok === false) throw new Error("popular");
+  return null;
+}
+function postPopular(id, status, added, did) {
+  return fetch(POPULAR_API.replace(/\/$/, "") + (added ? "/check" : "/uncheck"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id, status, did })
+  }).then(res => {
+    if (!res.ok) throw new Error("popular " + res.status);
+    return res.json();
+  }).then(data => {
+    if (!data || data.ok === false) throw new Error("popular");
+    return data;
+  });
+}
+function flushPopular(id) {
+  id = String(id || "").trim();
+  if (!id || !POPULAR_API) return;
+  popularQueue[id] = (popularQueue[id] || Promise.resolve()).catch(() => {}).then(async () => {
+    if (!Object.prototype.hasOwnProperty.call(popularDesired, id)) return;
+    const target = popularDesired[id];
+    const have = cloudVoteStatus(id);
+    if (have === target) return;
+    const did = await popularDeviceId();
+    if (have && have !== target) {
+      await postPopular(id, have, false, did);
       const next = getVotes();
-      if (added) {
-        ["watched", "watching", "want"].forEach(st => { if (st !== status) delete next[st + ":" + id]; });
-        next[k] = 1;
-      } else {
-        delete next[k];
-      }
+      delete next[have + ":" + id];
       setVotes(next);
-      popularRetry["a:" + k] = 0;
-      popularRetry["u:" + k] = 0;
-    }).catch(() => {
-      const rk = (added ? "a:" : "u:") + k;
-      popularRetry[rk] = (popularRetry[rk] || 0) + 1;
-      if (popularRetry[rk] <= 5) setTimeout(() => reportPopular(id, status, added, true), 1600 * popularRetry[rk]);
-    })
-  );
-  popularQueue[id] = (popularQueue[id] || Promise.resolve()).catch(() => {}).then(run);
+    }
+    if (target) {
+      await postPopular(id, target, true, did);
+      const next = getVotes();
+      ["watched", "watching", "want"].forEach(st => delete next[st + ":" + id]);
+      next[target + ":" + id] = 1;
+      setVotes(next);
+    }
+    popularRetry[id] = 0;
+  }).catch(() => {
+    popularRetry[id] = (popularRetry[id] || 0) + 1;
+    if (popularRetry[id] <= 4) setTimeout(() => flushPopular(id), 1800 * popularRetry[id]);
+  });
+}
+function reportPopular(id, status, added) {
+  if (!POPULAR_API || !id) return;
+  id = String(id).trim();
+  if (added) {
+    if (!["watched", "watching", "want"].includes(status)) return;
+    popularDesired[id] = status;
+  } else {
+    popularDesired[id] = null;
+  }
+  clearTimeout(popularTimer[id]);
+  popularTimer[id] = setTimeout(() => flushPopular(id), 450);
 }
 function syncExistingPopular() {
   if (!POPULAR_API) return;
@@ -910,18 +932,8 @@ function openPopup(id) {
       .then(r => r.ok ? r.json() : null)
       .then(d => {
         if (d) { popupCounts = d; renderCounts(popupCounts); }
-        if (isFav(work.id)) {
-          const st = getFavStatus(work.id);
-          const sent = getVotes()[st + ":" + work.id] === 1;
-          if (!sent) {
-            reportPopular(work.id, st, true, true);
-            setTimeout(() => {
-              fetch(base + "/counts?id=" + encodeURIComponent(work.id))
-                .then(r => r.ok ? r.json() : null)
-                .then(d2 => { if (d2) { popupCounts = d2; renderCounts(popupCounts); } })
-                .catch(() => {});
-            }, 900);
-          }
+        if (isFav(work.id) && cloudVoteStatus(work.id) !== getFavStatus(work.id)) {
+          reportPopular(work.id, getFavStatus(work.id), true);
         }
       })
       .catch(() => {});
